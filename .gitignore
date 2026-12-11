@@ -1,0 +1,78 @@
+# ==========================================
+# Operating System
+# ==========================================
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# ==========================================
+# Testing and Code Quality
+# ==========================================
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ==========================================
+# Environment Variables
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Terraform
+# ==========================================
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# ==========================================
+# Credentials and Secrets
+# ==========================================
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.kube/
+secrets/
+credentials.json
+
+# ==========================================
+# Logs and Runtime Files
+# ==========================================
+*.log
+health_log.txt
+health_log.txt.*
+*.pid
+
+# ==========================================
+# IDE and Editor
+# ==========================================
+.idea/
+.vscode/
+*.swp
+*.swo
