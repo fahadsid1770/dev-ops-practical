@@ -2,10 +2,12 @@ import logging
 from time import perf_counter
 
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.config import get_settings
 from app.logger import logging_config
+from app.metrics import record_request
 
 settings = get_settings()
 logger = logging.getLogger("app.http")
@@ -29,6 +31,11 @@ async def log_request(request: Request, call_next):
 
     finally:
         route = request.scope.get("route")
+        path = getattr(route, "path", "unmatched")
+        seconds = perf_counter() - start
+
+        if path != "/metrics":
+            record_request(path, status, seconds)
 
         level = logging.INFO
 
@@ -42,14 +49,11 @@ async def log_request(request: Request, call_next):
             "http_request",
             extra={
                 "method": request.method,
-                "path": getattr(route, "path", "unmatched"),
+                "path": path,
                 "status_code": status,
-                "duration_ms": round(
-                    (perf_counter() - start) * 1000, 3
-                ),
+                "duration_ms": round(seconds * 1000, 3),
             },
         )
-
 
 @app.get("/")
 async def root() -> dict[str, str]:
@@ -69,6 +73,13 @@ async def health() -> dict[str, str]:
     return {
         "status": "healthy",
     }
+
+@app.get("/metrics", include_in_schema=False)
+async def metrics() -> Response:
+    return Response(
+        content=generate_latest(),
+        headers={"Content-Type": CONTENT_TYPE_LATEST},
+    )
 
 
 if __name__ == "__main__":
